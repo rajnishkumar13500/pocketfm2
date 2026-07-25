@@ -1,18 +1,20 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from pydantic import BaseModel
 from typing import Optional, List
 import os
+import base64
 from dotenv import load_dotenv
-from groq import Groq
+from openai import OpenAI
 import json
 
 load_dotenv()
 
 app = FastAPI(
     title="StoryVerse AI Service",
-    description="AI pipeline for StoryVerse — Groq LLM, Whisper STT, ElevenLabs TTS",
-    version="1.0.0"
+    description="AI pipeline for StoryVerse — OpenAI GPT-4o + TTS",
+    version="2.0.0"
 )
 
 app.add_middleware(
@@ -23,9 +25,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize Groq client
-groq_client = Groq(api_key=os.getenv("GROQ_API_KEY", ""))
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama3-70b-8192")
+# Initialize OpenAI client (used for everything)
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY", ""))
+MODEL = "gpt-4o"          # main reasoning model
+MODEL_FAST = "gpt-4o-mini"  # cheaper model for lightweight tasks
 
 # ─── Models ──────────────────────────────────────────────────────────────────
 
@@ -56,6 +59,14 @@ class RecommendRequest(BaseModel):
     recent_stories: List[str]
     intent: Optional[str] = None
 
+class VoiceRecommendRequest(BaseModel):
+    message: str
+    history: Optional[List[dict]] = []
+
+class SpeakRequest(BaseModel):
+    text: str
+    voice: Optional[str] = "alloy"  # alloy | echo | fable | onyx | nova | shimmer
+
 # ─── Health ──────────────────────────────────────────────────────────────────
 
 @app.get("/health")
@@ -63,15 +74,15 @@ async def health():
     return {
         "status": "ok",
         "service": "storyverse-ai",
-        "model": GROQ_MODEL,
-        "groq_configured": bool(os.getenv("GROQ_API_KEY"))
+        "model": MODEL,
+        "openai_configured": bool(os.getenv("OPENAI_API_KEY"))
     }
 
 # ─── Edge Generation ─────────────────────────────────────────────────────────
 
 @app.post("/ai/generate-edges")
 async def generate_edges(req: GenerateEdgesRequest):
-    """Generate relationship between two stories using LLM."""
+    """Generate relationship between two stories using OpenAI."""
     prompt = f"""Analyze these two audio stories and generate their relationship.
 
 Story A:
@@ -97,8 +108,8 @@ Generate a JSON response with:
 Return ONLY valid JSON, no explanation."""
 
     try:
-        response = groq_client.chat.completions.create(
-            model=GROQ_MODEL,
+        response = client.chat.completions.create(
+            model=MODEL_FAST,
             messages=[
                 {"role": "system", "content": "You are a story analysis expert. Always respond with valid JSON only."},
                 {"role": "user", "content": prompt}
@@ -122,14 +133,14 @@ async def explain_connection(req: ExplainConnectionRequest):
 Story A: "{req.story_a.title}" — {req.story_a.synopsis[:200]}
 Story B: "{req.story_b.title}" — {req.story_b.synopsis[:200]}
 
-Write a warm, enthusiastic explanation in 2-3 sentences. Start with "If you loved..." 
+Write a warm, enthusiastic explanation in 2-3 sentences. Start with "If you loved..."
 Focus on specific emotional or thematic connections. Be specific, not generic.
 
 Return JSON: {{"explanation": "...", "connection_path": ["element1", "->", "element2", "->", "element3"]}}"""
 
     try:
-        response = groq_client.chat.completions.create(
-            model=GROQ_MODEL,
+        response = client.chat.completions.create(
+            model=MODEL_FAST,
             messages=[
                 {"role": "system", "content": "You are a passionate story recommender. Always respond with valid JSON."},
                 {"role": "user", "content": prompt}
@@ -173,16 +184,13 @@ Be conversational, warm, and enthusiastic. Examples:
 """
 
     messages = [{"role": "system", "content": system_prompt}]
-    
-    # Add conversation history
-    for msg in (req.history or [])[-6:]:  # Last 3 exchanges
+    for msg in (req.history or [])[-6:]:
         messages.append(msg)
-    
     messages.append({"role": "user", "content": req.message})
 
     try:
-        response = groq_client.chat.completions.create(
-            model=GROQ_MODEL,
+        response = client.chat.completions.create(
+            model=MODEL,
             messages=messages,
             temperature=0.6,
             max_tokens=500,
@@ -219,8 +227,8 @@ Return JSON with recommendations:
 }}"""
 
     try:
-        response = groq_client.chat.completions.create(
-            model=GROQ_MODEL,
+        response = client.chat.completions.create(
+            model=MODEL,
             messages=[
                 {"role": "system", "content": "You are a story curation expert. Return valid JSON only."},
                 {"role": "user", "content": prompt}
@@ -234,23 +242,87 @@ Return JSON with recommendations:
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-# ─── Voice STT ────────────────────────────────────────────────────────────────
+# ─── Voice Recommend ──────────────────────────────────────────────────────────
 
-@app.post("/ai/voice/transcribe")
-async def transcribe_voice():
+@app.post("/ai/voice-recommend")
+async def voice_recommend(req: VoiceRecommendRequest):
     """
-    Transcribe voice input using Whisper via Groq.
-    Accepts multipart form with audio file.
-    Phase 4 implementation.
+    Takes a natural language mood/intent message from the user.
+    Returns: spoken AI response + genre to navigate to + action.
     """
-    return {"success": True, "data": {"transcript": "Voice transcription coming in Phase 4"}}
+    VALID_GENRES = ["Thriller", "Romance", "Fantasy", "Mystery", "Drama", "Horror"]
 
-# ─── Voice TTS ────────────────────────────────────────────────────────────────
+    system_prompt = """You are StoryVerse — a warm, enthusiastic voice assistant for an audiobook discovery platform.
 
-@app.post("/ai/voice/speak")
-async def text_to_speech():
+When a user tells you their mood or what kind of story they want, you:
+1. Understand their emotional state or genre preference
+2. Map it to ONE of: Thriller, Romance, Fantasy, Mystery, Drama, Horror
+3. Give a short, warm, conversational spoken response (2 sentences max)
+4. Tell them you're taking them to the right section of the Story Map
+
+Mood mappings:
+- happy, fun, light → Romance or Fantasy
+- sad, emotional, crying, feels → Drama or Romance
+- scared, horror, dark, creepy → Horror
+- thriller, suspense, edge of seat, crime → Thriller
+- magical, adventure, epic, dragons → Fantasy
+- mystery, detective, whodunit, puzzle → Mystery
+- romantic, love, heartbreak → Romance
+- bored, anything → pick the most interesting based on context
+
+Response must be ONLY valid JSON:
+{
+  "response": "Your warm, enthusiastic 1-2 sentence spoken reply. End with something like 'Let me take you there now!'",
+  "genre": "Exactly one of: Thriller, Romance, Fantasy, Mystery, Drama, Horror",
+  "mood": "The detected mood in 1-2 words",
+  "action": "navigate_genre"
+}"""
+
+    messages = [{"role": "system", "content": system_prompt}]
+    for msg in (req.history or [])[-4:]:
+        messages.append(msg)
+    messages.append({"role": "user", "content": req.message})
+
+    try:
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=messages,
+            temperature=0.7,
+            max_tokens=300,
+            response_format={"type": "json_object"}
+        )
+        result = json.loads(response.choices[0].message.content)
+        if result.get("genre") not in VALID_GENRES:
+            result["genre"] = "Thriller"
+        return {"success": True, "data": result}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ─── Text-to-Speech (OpenAI TTS) ──────────────────────────────────────────────
+
+@app.post("/ai/speak")
+async def speak(req: SpeakRequest):
     """
-    Convert text to speech using ElevenLabs free tier.
-    Phase 4 implementation.
+    Converts text to speech using OpenAI TTS (tts-1 model, alloy voice).
+    Returns base64-encoded mp3 audio.
     """
-    return {"success": True, "data": {"audio_url": "TTS coming in Phase 4"}}
+    try:
+        audio_response = client.audio.speech.create(
+            model="tts-1",
+            voice=req.voice,
+            input=req.text[:4096],
+            response_format="mp3"
+        )
+        audio_bytes = audio_response.read()
+        audio_b64 = base64.b64encode(audio_bytes).decode("utf-8")
+        return {
+            "success": True,
+            "data": {
+                "audio_b64": audio_b64,
+                "format": "mp3",
+                "voice": req.voice
+            }
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))

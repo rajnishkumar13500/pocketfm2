@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 
@@ -22,31 +24,52 @@ const GraphCanvas = dynamic(() => import('@/components/graph/GraphCanvas'), {
   ),
 });
 
-export default function DiscoverPage() {
+function DiscoverContent() {
+  const searchParams = useSearchParams();
+  const voiceGenre   = searchParams.get('genre') || undefined;
+  const voiceFocus   = searchParams.get('focus') === 'true';
+
   return (
     <main style={{ width: '100vw', height: '100vh', overflow: 'hidden', background: '#07070f', position: 'relative' }}>
-      {/* Back to home button */}
-      <div style={{ position: 'absolute', top: 14, right: 20, zIndex: 9999 }}>
-        <Link href="/" style={{ textDecoration: 'none' }}>
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '7px 14px', borderRadius: 14,
-              background: 'rgba(4,4,14,0.92)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              backdropFilter: 'blur(20px)',
-              color: 'rgba(255,255,255,0.55)',
-              fontSize: 11, fontWeight: 600, cursor: 'pointer',
-            }}
-          >
-            <ArrowLeft size={12} />
-            <span>Back to Home</span>
-          </motion.div>
-        </Link>
-      </div>
-      <GraphCanvas />
+
+
+      {/* Voice navigation toast */}
+      {voiceGenre && voiceFocus && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ delay: 0.5 }}
+          style={{
+            position: 'absolute', top: 14, left: '50%', transform: 'translateX(-50%)',
+            zIndex: 9999, padding: '8px 18px', borderRadius: 20,
+            background: 'rgba(8,5,20,0.95)',
+            border: '1px solid rgba(124,58,237,0.4)',
+            backdropFilter: 'blur(20px)',
+            color: 'rgba(255,255,255,0.75)',
+            fontSize: 12, fontWeight: 600,
+            display: 'flex', alignItems: 'center', gap: 8,
+            boxShadow: '0 8px 32px rgba(124,58,237,0.2)',
+          }}
+        >
+          <span>🎙️</span>
+          <span>Navigated to <strong style={{ color: '#a855f7' }}>{voiceGenre}</strong> stories</span>
+        </motion.div>
+      )}
+
+      <GraphCanvas voiceGenre={voiceGenre} voiceFocus={voiceFocus} />
     </main>
+  );
+}
+
+export default function DiscoverPage() {
+  return (
+    <Suspense fallback={
+      <div style={{ width: '100vw', height: '100vh', background: '#07070f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 13 }}>Loading map...</p>
+      </div>
+    }>
+      <DiscoverContent />
+    </Suspense>
   );
 }

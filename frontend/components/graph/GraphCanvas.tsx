@@ -52,6 +52,7 @@ function buildOverviewLayout(
   rawEdges: GraphEdge[],
   onSelect: (id: string) => void,
   onDbl: (id: string) => void,
+  onOpenStory: (id: string) => void,
 ): { nodes: Node[]; edges: Edge[] } {
   const genreIdx: Record<string, number> = {};
   const pos: Record<string, { x: number; y: number }> = {};
@@ -88,7 +89,7 @@ function buildOverviewLayout(
   const nodes: Node[] = stories.map((s) => ({
     id: s.id, type: 'story',
     position: { x: (pos[s.id]?.x ?? 0) - 96, y: (pos[s.id]?.y ?? 0) - 110 },
-    data: { ...s, isOverview: true, isFocused: false, isOrbiting: false, isDimmed: false, isDeepView: false, onSelect, onDoubleClick: onDbl },
+    data: { ...s, isOverview: true, isFocused: false, isOrbiting: false, isDimmed: false, isDeepView: false, onSelect, onDoubleClick: onDbl, onOpenStory },
     draggable: true,
   }));
 
@@ -233,7 +234,7 @@ function DeepViewBar({
 }
 
 // ─── Main Canvas ──────────────────────────────────────────────────────────────
-function GraphCanvasContent() {
+function GraphCanvasContent({ voiceGenre, voiceFocus }: { voiceGenre?: string; voiceFocus?: boolean }) {
   const reactFlow = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -348,6 +349,29 @@ function GraphCanvasContent() {
     // Apply focus state from the perspective of the original node
     setTimeout(() => applyFocusState(storyId, true), 0);
   }, [applyFocusState]);
+
+  // ── Open story in deep view (click orbiting card while detail panel is open) ─
+  const handleOpenStory = useCallback((storyId: string) => {
+    setIsDeepView(true);
+    setDeepViewList((prev) => {
+      const idx = prev.indexOf(storyId);
+      if (idx !== -1) {
+        // Already in list — just jump to it
+        setDeepViewIndex(idx);
+        setFocusedId(storyId);
+        const node = reactFlow.getNode(storyId);
+        if (node) reactFlow.setCenter(node.position.x + 96, node.position.y + 110, { zoom: DEEP_ZOOM, duration: 700 });
+        return prev;
+      }
+      // Not in list — append and navigate to it
+      const next = [...prev, storyId];
+      setDeepViewIndex(next.length - 1);
+      setFocusedId(storyId);
+      const node = reactFlow.getNode(storyId);
+      if (node) reactFlow.setCenter(node.position.x + 96, node.position.y + 110, { zoom: DEEP_ZOOM, duration: 700 });
+      return next;
+    });
+  }, [reactFlow]);
 
   // ── Deep view navigation ──────────────────────────────────────────────────
   const handleDeepPrev = useCallback(() => {
@@ -608,12 +632,30 @@ function GraphCanvasContent() {
       allStoriesRef.current = initialGraph.nodes;
       allEdgesRef.current   = initialGraph.edges;
       const { nodes: n, edges: ed } = buildOverviewLayout(
-        initialGraph.nodes, initialGraph.edges, handleNodeClick, handleNodeDoubleClick,
+        initialGraph.nodes, initialGraph.edges, handleNodeClick, handleNodeDoubleClick, handleOpenStory,
       );
       setNodes(n); setEdges(ed); setLoading(false);
       setTimeout(() => reactFlow.fitView({ padding: 0.12, duration: 1000 }), 350);
     }
-  }, [initialGraph, loading, handleNodeClick, handleNodeDoubleClick, reactFlow]);
+  }, [initialGraph, loading, handleNodeClick, handleNodeDoubleClick, handleOpenStory, reactFlow]);
+
+  // ── Voice navigation: auto-focus genre after graph loads ───────────────────
+  useEffect(() => {
+    if (!loading && voiceGenre && voiceFocus) {
+      setTimeout(() => handleGenreSelect(voiceGenre), 900);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
+
+  // ── Voice navigation: listen for repeat requests on same page ──────────────
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const genre = (e as CustomEvent<string>).detail;
+      if (genre) handleGenreSelect(genre);
+    };
+    window.addEventListener('voice-navigate-genre', handler);
+    return () => window.removeEventListener('voice-navigate-genre', handler);
+  }, [handleGenreSelect]);
 
   // ── Loading ────────────────────────────────────────────────────────────────
   if (loading) {
@@ -832,10 +874,10 @@ function GraphCanvasContent() {
   );
 }
 
-export default function GraphCanvas() {
+export default function GraphCanvas({ voiceGenre, voiceFocus }: { voiceGenre?: string; voiceFocus?: boolean }) {
   return (
     <ReactFlowProvider>
-      <GraphCanvasContent />
+      <GraphCanvasContent voiceGenre={voiceGenre} voiceFocus={voiceFocus} />
     </ReactFlowProvider>
   );
 }

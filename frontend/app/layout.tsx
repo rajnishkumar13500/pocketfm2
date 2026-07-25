@@ -5,6 +5,7 @@ import { QueryProvider } from '@/components/providers/QueryProvider';
 import { StoreProvider } from '@/lib/store';
 import NavbarWrapper from '@/components/layout/NavbarWrapper';
 import MiniPlayerWrapper from '@/components/layout/MiniPlayerWrapper';
+import VoiceAssistantWrapper from '@/components/voice/VoiceAssistantWrapper';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit' });
@@ -29,6 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <NavbarWrapper />
             {children}
             <MiniPlayerWrapper />
+            {/* Global floating voice assistant — available on every page */}
+            <VoiceAssistantWrapper />
           </StoreProvider>
         </QueryProvider>
       </body>

@@ -19,6 +19,7 @@ interface StoryNodeData {
   coverGradient: string;
   accentColor: string;
   mood: string[];
+  imageUrl?: string;
   isFocused?: boolean;
   isOrbiting?: boolean;
   isDimmed?: boolean;
@@ -26,6 +27,7 @@ interface StoryNodeData {
   isDeepView?: boolean;
   onSelect?: (id: string) => void;
   onDoubleClick?: (id: string) => void;
+  onOpenStory?: (id: string) => void;
 }
 
 const SPRING = { type: 'spring' as const, stiffness: 130, damping: 22, mass: 0.85 };
@@ -54,18 +56,21 @@ function StoryNodeComponent({ data }: NodeProps & { data: StoryNodeData }) {
   // Distinguish single vs double click
   const handleClick = () => {
     if (!isClickable) return;
-    clickCountRef.current += 1;
 
+    // In deep view: clicking any card opens its story detail immediately
+    if (data.isDeepView || data.isFocused || data.isOrbiting) {
+      // Single-tap opens story directly via onOpenStory
+      data.onOpenStory?.(data.id);
+      return;
+    }
+
+    clickCountRef.current += 1;
     if (clickCountRef.current === 1) {
       clickTimerRef.current = setTimeout(() => {
-        // Single click → explore (highlight + camera fly)
-        if (clickCountRef.current === 1) {
-          data.onSelect?.(data.id);
-        }
+        if (clickCountRef.current === 1) data.onSelect?.(data.id);
         clickCountRef.current = 0;
       }, 240);
     } else {
-      // Double click → deep zoom
       if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
       clickCountRef.current = 0;
       data.onDoubleClick?.(data.id);

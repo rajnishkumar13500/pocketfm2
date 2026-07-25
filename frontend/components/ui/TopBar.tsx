@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, Loader2, Star, RefreshCw, GitBranch } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { graphApi, GENRE_CONFIG } from '@/lib/api';
 
 const GENRES = ['Thriller', 'Romance', 'Fantasy', 'Mystery', 'Drama', 'Horror'];
@@ -53,35 +54,36 @@ export default function TopBar({
       <div className="flex items-center gap-3 pointer-events-auto">
 
         {/* Brand */}
-        <motion.div
-          className="flex items-center gap-2.5 flex-shrink-0"
-          style={{
-            padding: '8px 16px 8px 12px',
-            borderRadius: 18,
-            background: 'rgba(4,4,14,0.96)',
-            border: '1px solid rgba(255,255,255,0.10)',
-            backdropFilter: 'blur(24px)',
-          }}
-          whileHover={{ scale: 1.03 }}
-          onClick={onResetView}
-          role="button"
-          title="Return to galaxy view"
-        >
-          <span style={{ fontSize: 20 }}>🌌</span>
-          <span
+        <Link href="/" style={{ textDecoration: 'none' }}>
+          <motion.div
+            className="flex items-center gap-2.5 flex-shrink-0"
             style={{
-              fontFamily: 'Outfit, sans-serif',
-              fontWeight: 900,
-              fontSize: 17,
-              background: 'linear-gradient(135deg, #a855f7, #22d3ee)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              letterSpacing: '-0.5px',
+              padding: '8px 16px 8px 12px',
+              borderRadius: 18,
+              background: 'rgba(4,4,14,0.96)',
+              border: '1px solid rgba(255,255,255,0.10)',
+              backdropFilter: 'blur(24px)',
             }}
+            whileHover={{ scale: 1.03 }}
+            role="button"
+            title="Return to Home"
           >
-            StoryVerse
-          </span>
-        </motion.div>
+            <span style={{ fontSize: 20 }}>🌌</span>
+            <span
+              style={{
+                fontFamily: 'Outfit, sans-serif',
+                fontWeight: 900,
+                fontSize: 17,
+                background: 'linear-gradient(135deg, #a855f7, #22d3ee)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                letterSpacing: '-0.5px',
+              }}
+            >
+              StoryVerse
+            </span>
+          </motion.div>
+        </Link>
 
         {/* Stats bubble */}
         <div
