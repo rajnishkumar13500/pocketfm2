@@ -1,0 +1,184 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+@import "@xyflow/react/dist/style.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Root Variables ──────────────────────────────────────────────────────── */
+:root {
+  --bg-void: #03030a;
+  --bg-primary: #06060f;
+  --border: rgba(255, 255, 255, 0.09);
+  --purple: #7c3aed;
+  --purple-light: #a855f7;
+  --cyan: #06b6d4;
+  --pink: #ec4899;
+}
+
+/* ── Base ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+/* overflow is managed per-page: discover=hidden, others=auto (via PageShell) */
+body { overflow-x: hidden; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-void);
+  color: rgba(255, 255, 255, 0.92);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── ReactFlow Canvas ────────────────────────────────────────────────────── */
+.react-flow {
+  background: transparent !important;
+}
+.react-flow__pane {
+  cursor: default !important;
+}
+.react-flow__background {
+  background: transparent !important;
+}
+.react-flow__background pattern circle {
+  fill: rgba(255, 255, 255, 0.065) !important;
+}
+.react-flow__background pattern line {
+  stroke: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* ── Node wrapper (no ReactFlow default border) ──────────────────────────── */
+.react-flow__node {
+  border: none !important;
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.react-flow__node.selected {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* ── Edge ────────────────────────────────────────────────────────────────── */
+.react-flow__edge-path {
+  transition: stroke-opacity 0.5s ease, stroke-width 0.5s ease;
+}
+
+/* ── MiniMap — always fixed bottom-right, joins RelatedPanel ────────────── */
+.react-flow__minimap {
+  background: rgba(6, 6, 15, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-top-width: 0 !important;
+  border-radius: 0 0 16px 16px !important;
+  overflow: hidden !important;
+  backdrop-filter: blur(24px) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
+  width: 220px !important;
+  height: 132px !important;
+  margin: 0 !important;
+}
+.react-flow__minimap-mask {
+  fill: rgba(124, 58, 237, 0.18) !important;
+}
+.react-flow__minimap svg {
+  border-radius: 17px;
+}
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+.react-flow__controls {
+  background: rgba(6, 6, 15, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 18px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(24px) !important;
+}
+.react-flow__controls-button {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+  transition: all 0.25s ease !important;
+  width: 34px !important;
+  height: 34px !important;
+}
+.react-flow__controls-button:hover {
+  background: rgba(168, 85, 247, 0.12) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.6); }
+
+/* ── Typography Utilities ─────────────────────────────────────────────────── */
+.font-outfit { font-family: 'Outfit', sans-serif; }
+.font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+.text-gradient-purple {
+  background: linear-gradient(135deg, #a855f7, #22d3ee);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Animations ───────────────────────────────────────────────────────────── */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+
+@keyframes nebula-drift {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.6; }
+  50%       { transform: scale(1.08) rotate(3deg); opacity: 0.9; }
+}
+
+/* ── Genre Background Nebulae ─────────────────────────────────────────────── */
+.genre-bg-thriller {
+  background: radial-gradient(ellipse 60% 50% at 25% 35%, rgba(233,69,96,0.06) 0%, transparent 65%),
+              radial-gradient(ellipse 40% 40% at 75% 65%, rgba(139,0,0,0.04) 0%, transparent 60%);
+}
+.genre-bg-romance {
+  background: radial-gradient(ellipse 60% 50% at 70% 30%, rgba(244,114,182,0.07) 0%, transparent 65%),
+              radial-gradient(ellipse 40% 40% at 30% 70%, rgba(236,72,153,0.04) 0%, transparent 60%);
+}
+.genre-bg-fantasy {
+  background: radial-gradient(ellipse 60% 50% at 30% 40%, rgba(168,85,247,0.08) 0%, transparent 65%),
+              radial-gradient(ellipse 40% 40% at 75% 60%, rgba(124,58,237,0.05) 0%, transparent 60%);
+}
+.genre-bg-mystery {
+  background: radial-gradient(ellipse 60% 50% at 50% 25%, rgba(99,102,241,0.07) 0%, transparent 65%),
+              radial-gradient(ellipse 40% 40% at 55% 70%, rgba(79,70,229,0.04) 0%, transparent 60%);
+}
+.genre-bg-drama {
+  background: radial-gradient(ellipse 60% 50% at 70% 40%, rgba(245,158,11,0.06) 0%, transparent 65%),
+              radial-gradient(ellipse 40% 40% at 25% 65%, rgba(217,119,6,0.04) 0%, transparent 60%);
+}
+.genre-bg-horror {
+  background: radial-gradient(ellipse 60% 50% at 40% 60%, rgba(16,185,129,0.06) 0%, transparent 65%),
+              radial-gradient(ellipse 40% 40% at 70% 35%, rgba(4,120,87,0.04) 0%, transparent 60%);
+}
+
+/* ── Panel z-index fix ─────────────────────────────────────────────────────── */
+.react-flow__panel.top-left {
+  top: 0 !important;
+  left: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  pointer-events: none;
+}

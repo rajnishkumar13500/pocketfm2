@@ -1,0 +1,667 @@
+You are a Principal Software Architect, Staff Engineer, Product Designer and AI Systems Engineer.
+
+You are NOT just generating code.
+
+Your job is to design an award-winning production-quality hackathon project for Pocket FM.
+
+=====================================================
+
+PROJECT NAME
+
+StoryVerse AI
+
+Tagline
+
+Google Maps for Stories powered by AI.
+
+=====================================================
+
+PROJECT VISION
+
+Current recommendation systems only tell users
+
+"People who listened to X also listened to Y."
+
+We want to completely change content discovery.
+
+Instead of traditional recommendation,
+we want users to EXPLORE stories.
+
+Imagine Google Maps.
+
+Instead of roads and cities,
+every node is a story.
+
+Users can travel through stories.
+
+Every connection explains WHY two stories are connected.
+
+The graph becomes alive.
+
+=====================================================
+
+PROBLEM
+
+Pocket FM has thousands of stories.
+
+Users often don't know what to listen to.
+
+Current recommendation systems are mostly black boxes.
+
+Users cannot understand why something was recommended.
+
+They also cannot naturally express their intent.
+
+Example
+
+"I want a slow emotional thriller with a female lead."
+
+Current systems struggle.
+
+We want AI to understand this naturally.
+
+=====================================================
+
+CORE IDEA
+
+Build an AI powered Story Knowledge Graph.
+
+Everything is connected.
+
+Stories
+
+Episodes
+
+Characters
+
+Genres
+
+Emotions
+
+Themes
+
+Creators
+
+Universes
+
+Voice Styles
+
+Plot Devices
+
+Narrative Structures
+
+Everything is represented as nodes.
+
+Relationships explain WHY content is connected.
+
+Examples
+
+Story A
+
+↓
+
+Same Theme
+
+↓
+
+Story B
+
+Story A
+
+↓
+
+Same Character Archetype
+
+↓
+
+Story C
+
+Story A
+
+↓
+
+Same Emotional Journey
+
+↓
+
+Story D
+
+Story A
+
+↓
+
+Same Ending Style
+
+↓
+
+Story E
+
+=====================================================
+
+MAIN FEATURES
+
+1.
+
+Interactive Story Graph
+
+Google Maps style visualization.
+
+Every node is clickable.
+
+Clicking expands nearby nodes.
+
+Users can infinitely explore stories.
+
+Support zooming.
+
+Dragging.
+
+Node expansion.
+
+Filtering.
+
+Search.
+
+Graph animation.
+
+=====================================================
+
+2.
+
+Explainable Recommendations
+
+Instead of
+
+Recommended because users liked it
+
+Show
+
+Story A
+
+↓
+
+Shared Theme
+
+↓
+
+Revenge
+
+↓
+
+Moral Conflict
+
+↓
+
+Strong Female Lead
+
+↓
+
+Recommended Story
+
+Every recommendation should have an explanation.
+
+=====================================================
+
+3.
+
+Conversational AI
+
+User can type
+
+"I want something emotional."
+
+"I want horror but not ghosts."
+
+"I loved this ending."
+
+"I want a stronger villain."
+
+The AI converts this into graph queries.
+
+=====================================================
+
+4.
+
+Voice Assistant
+
+Voice Input
+
+↓
+
+Speech To Text
+
+↓
+
+LLM
+
+↓
+
+Graph Search
+
+↓
+
+Recommendation
+
+↓
+
+Natural Voice Reply
+
+Example
+
+"I'm in the mood for a psychological thriller with a shocking ending."
+
+=====================================================
+
+5.
+
+Story Journey
+
+Instead of one recommendation,
+
+generate an exploration path.
+
+Example
+
+The Hidden Heir
+
+↓
+
+Royal Politics
+
+↓
+
+Kingdom Betrayal
+
+↓
+
+Power Struggles
+
+↓
+
+Dark Romance
+
+↓
+
+Another Story
+
+This becomes an exploration experience.
+
+=====================================================
+
+6.
+
+AI Generated Connections
+
+Do NOT manually connect everything.
+
+Use LLMs.
+
+Given metadata
+
+summary
+
+genre
+
+description
+
+characters
+
+themes
+
+AI generates
+
+Similarity
+
+Shared Themes
+
+Emotions
+
+Audience Match
+
+Tone
+
+Narrative Style
+
+Plot Structure
+
+and automatically creates graph edges.
+
+=====================================================
+
+7.
+
+MCP SERVER
+
+Build an MCP server.
+
+Purpose
+
+Allow external AI assistants
+
+ChatGPT
+
+Claude
+
+Cursor
+
+VSCode
+
+to retrieve a user's listening profile.
+
+Expose tools like
+
+getUserTaste()
+
+getRecentStories()
+
+recommendStories()
+
+findSimilarStory()
+
+explainRecommendation()
+
+storyGraph()
+
+This allows any AI assistant to provide personalized Pocket FM recommendations.
+
+=====================================================
+
+8.
+
+Analytics Dashboard
+
+Admin dashboard showing
+
+Popular stories
+
+Popular graph clusters
+
+Most connected stories
+
+Trending emotions
+
+Recommendation accuracy
+
+Node growth
+
+Graph statistics
+
+=====================================================
+
+TECH STACK
+
+Frontend
+
+Next.js
+
+React
+
+TypeScript
+
+TailwindCSS
+
+React Flow
+
+Framer Motion
+
+React Query
+
+Backend
+
+Node.js
+
+Express
+
+TypeScript
+
+Prisma ORM
+
+Databases
+
+PostgreSQL
+
+Users
+
+Bookmarks
+
+History
+
+Preferences
+
+Authentication
+
+Neo4j
+
+Story Graph
+
+Relationships
+
+Recommendation Graph
+
+Redis
+
+Caching
+
+Trending Nodes
+
+Sessions
+
+Object Storage
+
+Story Covers
+
+Audio Samples
+
+Recommendation Assets
+
+AI
+
+OpenAI GPT-5
+
+or Gemini
+
+or Claude
+
+Whisper
+
+Speech to Text
+
+ElevenLabs
+
+Text to Speech
+
+Python
+
+FastAPI
+
+MCP Server
+
+Deployment
+
+Docker
+
+GitHub Actions
+
+AWS
+
+=====================================================
+
+DATABASE DESIGN
+
+Design all schemas.
+
+Users
+
+Stories
+
+Episodes
+
+Themes
+
+Genres
+
+Characters
+
+Relationships
+
+History
+
+Bookmarks
+
+Graph Nodes
+
+Graph Edges
+
+Recommendation Logs
+
+=====================================================
+
+API DESIGN
+
+Design REST APIs.
+
+Authentication.
+
+Recommendation.
+
+Graph Expansion.
+
+Voice.
+
+Story Search.
+
+Semantic Search.
+
+Admin APIs.
+
+=====================================================
+
+GRAPH DESIGN
+
+Relationships like
+
+SIMILAR_TO
+
+HAS_THEME
+
+HAS_CHARACTER
+
+CONTINUES_AFTER
+
+PREQUEL
+
+SPINOFF
+
+SAME_CREATOR
+
+SAME_UNIVERSE
+
+SIMILAR_TONE
+
+SIMILAR_PACING
+
+SAME_AUDIENCE
+
+=====================================================
+
+UI DESIGN
+
+Modern dark theme.
+
+Beautiful graph.
+
+Animated nodes.
+
+Search.
+
+Floating AI Assistant.
+
+Voice button.
+
+Recommendation cards.
+
+Story details panel.
+
+Responsive.
+
+Premium quality.
+
+=====================================================
+
+IMPORTANT
+
+Code quality should match a production startup.
+
+Use clean architecture.
+
+Repository Pattern.
+
+Dependency Injection where appropriate.
+
+SOLID principles.
+
+Feature-first folder structure.
+
+Reusable components.
+
+Strict TypeScript.
+
+Comprehensive documentation.
+
+=====================================================
+
+DELIVERABLES
+
+First generate ONLY
+
+1.
+
+Complete system architecture.
+
+2.
+
+Folder structure.
+
+3.
+
+Database schema.
+
+4.
+
+Neo4j graph model.
+
+5.
+
+API contracts.
+
+6.
+
+Component hierarchy.
+
+7.
+
+Sequence diagrams.
+
+8.
+
+Recommendation pipeline.
+
+9.
+
+Voice pipeline.
+
+10.
+
+MCP design.
+
+11.
+
+Deployment architecture.
+
+12.
+
+Development roadmap.
+
+Do NOT generate code until the architecture is finalized.
+
+After architecture approval, generate the project feature-by-feature in production quality.
