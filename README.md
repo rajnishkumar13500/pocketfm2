@@ -110,7 +110,7 @@ graph TB
 ### 1. Clone & Configure Environment
 
 ```bash
-git clone https://github.com/rajnishkumar13500/pocketfm2.git
+git clone https://github.com/rajnishkumar13500/PocketFM_BeyondStories.git
 cd storyverse
 
 # Copy environment template
